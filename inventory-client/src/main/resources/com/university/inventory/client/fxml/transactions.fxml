@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<VBox xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.university.inventory.client.controller.TransactionsController" spacing="16" styleClass="content-view">
+    <padding><javafx.geometry.Insets top="20" right="20" bottom="20" left="20"/></padding>
+    <VBox spacing="12" styleClass="module-header">
+        <HBox alignment="CENTER_LEFT" spacing="10">
+            <VBox spacing="4"><Label fx:id="pageTitle" text="Transactions" styleClass="section-title"/><Label text="Recorded stock movements and their approval status" styleClass="dashboard-subtitle"/></VBox>
+            <Region HBox.hgrow="ALWAYS"/>
+            <ProgressIndicator fx:id="transactionLoading" prefWidth="20" prefHeight="20" visible="false" managed="false"/>
+            <Button fx:id="newTransactionButton" text="New Transaction" styleClass="primary-button" onAction="#handleNew"/>
+            <Button text="Refresh" styleClass="secondary-button" onAction="#handleRefresh"/>
+        </HBox>
+        <HBox spacing="10" alignment="CENTER_LEFT" styleClass="filter-toolbar">
+            <TextField fx:id="searchField" promptText="Search transaction, item, reference" onAction="#handleSearch" prefWidth="300"/>
+            <ComboBox fx:id="movementFilter" promptText="All movements" onAction="#handleSearch" prefWidth="165"/>
+            <DatePicker fx:id="startDateFilter" promptText="From" onAction="#handleSearch" prefWidth="135"/>
+            <DatePicker fx:id="endDateFilter" promptText="To" onAction="#handleSearch" prefWidth="135"/>
+            <Button text="Search" styleClass="secondary-button" onAction="#handleSearch"/>
+        </HBox>
+    </VBox>
+    <TableView fx:id="transactionsTable" VBox.vgrow="ALWAYS" styleClass="module-table">
+        <columns>
+            <TableColumn fx:id="colDate" text="Date" prefWidth="155"/>
+            <TableColumn fx:id="colReference" text="Transaction ID" prefWidth="220"/>
+            <TableColumn fx:id="colItem" text="Item" prefWidth="180"/>
+            <TableColumn fx:id="colType" text="Type" prefWidth="150"/>
+            <TableColumn fx:id="colQty" text="Quantity" prefWidth="90"/>
+            <TableColumn fx:id="colUser" text="Performed By" prefWidth="145"/>
+            <TableColumn fx:id="colApproved" text="Status" prefWidth="115"/>
+            <TableColumn fx:id="colActions" text="Review" prefWidth="145"/>
+        </columns>
+    </TableView>
+    <Label fx:id="statusLabel" text="" styleClass="form-hint" wrapText="true"/>
+</VBox>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.*?>
+<VBox xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.university.inventory.client.controller.CategoriesController" spacing="16" styleClass="content-view">
+    <HBox alignment="CENTER_LEFT" spacing="12" styleClass="module-header">
+    <VBox spacing="4"><Label text="Categories" styleClass="section-title"/><Label text="Organize inventory into clear, reusable groups" styleClass="dashboard-subtitle"/></VBox>
+        <Region HBox.hgrow="ALWAYS"/>
+    <TextField fx:id="searchField" promptText="Search categories" prefWidth="220" onAction="#handleSearch"/>
+    <Button text="Search" styleClass="secondary-button" onAction="#handleSearch"/>
+    <Button fx:id="addCategoryButton" text="Add Category" styleClass="primary-button" onAction="#handleAdd"/>
+    <Button text="Refresh" styleClass="secondary-button" onAction="#handleRefresh"/>
+    </HBox>
+    <Label fx:id="statusLabel" text="" styleClass="form-hint" wrapText="true"/>
+    <TableView fx:id="categoriesTable" VBox.vgrow="ALWAYS" styleClass="module-table">
+        <placeholder><Label text="Loading categories..."/></placeholder>
+        <columns>
+            <TableColumn fx:id="colImage" text="Photo" prefWidth="76" minWidth="66" sortable="false"/>
+            <TableColumn fx:id="colName" text="Name" prefWidth="200"/>
+            <TableColumn fx:id="colDescription" text="Description" prefWidth="320"/>
+            <TableColumn fx:id="colActive" text="Status" prefWidth="100"/>
+            <TableColumn fx:id="colActions" text="Actions" prefWidth="100"/>
+        </columns>
+    </TableView>
+</VBox>

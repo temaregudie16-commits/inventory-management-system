@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventory Servlet Demo</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 1200px; margin: 0 auto; padding: 20px; }
+        h1 { color: #333; }
+        .endpoint { background: #f5f5f5; border: 1px solid #ddd; padding: 15px; margin: 10px 0; border-radius: 4px; }
+        .endpoint h3 { margin-top: 0; color: #2c3e50; }
+        .method { display: inline-block; padding: 2px 8px; border-radius: 3px; font-size: 0.85em; font-weight: bold; }
+        .get { background: #27ae60; color: white; }
+        .post { background: #2980b9; color: white; }
+        .put { background: #f39c12; color: white; }
+        .delete { background: #c0392b; color: white; }
+        code { background: #eee; padding: 2px 4px; border-radius: 3px; }
+        pre { background: #2c3e50; color: #ecf0f1; padding: 15px; border-radius: 4px; overflow-x: auto; }
+        button { background: #3498db; color: white; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; margin: 5px; }
+        button:hover { background: #2980b9; }
+        #response { background: #f8f9fa; border: 1px solid #dee2e6; padding: 15px; border-radius: 4px; min-height: 100px; white-space: pre-wrap; font-family: monospace; font-size: 0.9em; }
+        input, select { padding: 8px; margin: 5px; border: 1px solid #ddd; border-radius: 4px; }
+        .form-group { margin: 10px 0; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <h1>📦 Inventory Servlet Demo</h1>
+    <p>Interactive testing interface for the Inventory Servlet API</p>
+
+    <div class="endpoint">
+        <h3><span class="method get">GET</span> /api/items</h3>
+        <p>List all items with optional filtering</p>
+        <div class="form-group">
+            <label>Search:</label>
+            <input type="text" id="searchInput" placeholder="Search by code or name">
+            <label>Status:</label>
+            <select id="statusFilter">
+                <option value="">All</option>
+                <option value="IN_STOCK">In Stock</option>
+                <option value="LOW_STOCK">Low Stock</option>
+                <option value="OUT_OF_STOCK">Out of Stock</option>
+            </select>
+            <label>Limit:</label>
+            <input type="number" id="limitInput" value="20" min="1" max="100">
+            <button onclick="listItems()">List Items</button>
+        </div>
+    </div>
+
+    <div class="endpoint">
+        <h3><span class="method get">GET</span> /api/items/low-stock</h3>
+        <p>Get all low stock items</p>
+        <button onclick="getLowStock()">Get Low Stock Items</button>
+    </div>
+
+    <div class="endpoint">
+        <h3><span class="method get">GET</span> /api/items/stats</h3>
+        <p>Get inventory statistics</p>
+        <button onclick="getStats()">Get Statistics</button>
+    </div>
+
+    <div class="endpoint">
+        <h3><span class="method get">GET</span> /api/items/{id}</h3>
+        <p>Get a single item by ID</p>
+        <div class="form-group">
+            <label>Item ID:</label>
+            <input type="text" id="getItemId" placeholder="e.g., ITEM-1">
+            <button onclick="getItem()">Get Item</button>
+        </div>
+    </div>
+
+    <div class="endpoint">
+        <h3><span class="method post">POST</span> /api/items</h3>
+        <p>Create a new item</p>
+        <div class="form-group">
+            <label>Item Code:</label>
+            <input type="text" id="createCode" placeholder="e.g., NEW-001">
+            <label>Name:</label>
+            <input type="text" id="createName" placeholder="Item name">
+            <label>Price:</label>
+            <input type="number" id="createPrice" step="0.01" placeholder="99.99">
+            <label>Quantity:</label>
+            <input type="number" id="createQty" value="0" min="0">
+            <label>Reorder Level:</label>
+            <input type="number" id="createReorder" value="10" min="0">
+            <label>Location:</label>
+            <input type="text" id="createLocation" placeholder="Warehouse A">
+            <label>Supplier:</label>
+            <input type="text" id="createSupplier" placeholder="Supplier Name">
+            <button onclick="createItem()">Create Item</button>
+        </div>
+    </div>
+
+    <div class="endpoint">
+        <h3><span class="method put">PUT</span> /api/items/{id}</h3>
+        <p>Update an existing item</p>
+        <div class="form-group">
+            <label>Item ID:</label>
+            <input type="text" id="updateId" placeholder="e.g., ITEM-1">
+            <label>Name:</label>
+            <input type="text" id="updateName" placeholder="New name (optional)">
+            <label>Price:</label>
+            <input type="number" id="updatePrice" step="0.01" placeholder="New price (optional)">
+            <label>Quantity:</label>
+            <input type="number" id="updateQty" placeholder="New quantity (optional)">
+            <label>Reorder Level:</label>
+            <input type="number" id="updateReorder" placeholder="New reorder (optional)">
+            <label>Location:</label>
+            <input type="text" id="updateLocation" placeholder="New location (optional)">
+            <label>Supplier:</label>
+            <input type="text" id="updateSupplier" placeholder="New supplier (optional)">
+            <button onclick="updateItem()">Update Item</button>
+        </div>
+    </div>
+
+    <div class="endpoint">
+        <h3><span class="method delete">DELETE</span> /api/items/{id}</h3>
+        <p>Delete an item</p>
+        <div class="form-group">
+            <label>Item ID:</label>
+            <input type="text" id="deleteId" placeholder="e.g., ITEM-1">
+            <button onclick="deleteItem()" style="background: #c0392b;">Delete Item</button>
+        </div>
+    </div>
+
+    <div class="endpoint">
+        <h3><span class="method post">POST</span> /api/items/import</h3>
+        <p>Simulate bulk import of sample items</p>
+        <button onclick="importItems()">Import Sample Items</button>
+    </div>
+
+    <h2>Response</h2>
+    <div id="response">Click a button above to test an endpoint...</div>
+
+    <script>
+        const BASE_URL = '/api/items';
+        const responseDiv = document.getElementById('response');
+
+        function showResponse(data) {
+            responseDiv.textContent = JSON.stringify(data, null, 2);
+        }
+
+        function showError(error) {
+            responseDiv.textContent = 'Error: ' + error;
+            responseDiv.style.color = '#c0392b';
+        }
+
+        async function apiCall(url, method, body = null) {
+            try {
+                const options = {
+                    method: method,
+                    headers: { 'Content-Type': 'application/json' }
+                };
+                if (body) options.body = JSON.stringify(body);
+
+                const response = await fetch(url, options);
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || `HTTP ${response.status}`);
+                }
+
+                showResponse(data);
+                return data;
+            } catch (error) {
+                showError(error.message);
+                throw error;
+            }
+        }
+
+        function listItems() {
+            const search = document.getElementById('searchInput').value;
+            const status = document.getElementById('statusFilter').value;
+            const limit = document.getElementById('limitInput').value;
+
+            let url = BASE_URL + '?limit=' + limit;
+            if (search) url += '&search=' + encodeURIComponent(search);
+            if (status) url += '&status=' + encodeURIComponent(status);
+
+            apiCall(url, 'GET');
+        }
+
+        function getLowStock() {
+            apiCall(BASE_URL + '/low-stock', 'GET');
+        }
+
+        function getStats() {
+            apiCall(BASE_URL + '/stats', 'GET');
+        }
+
+        function getItem() {
+            const id = document.getElementById('getItemId').value;
+            if (!id) return showError('Item ID is required');
+            apiCall(BASE_URL + '/' + encodeURIComponent(id), 'GET');
+        }
+
+        function createItem() {
+            const body = {
+                code: document.getElementById('createCode').value,
+                name: document.getElementById('createName').value,
+                price: parseFloat(document.getElementById('createPrice').value),
+                quantity: parseInt(document.getElementById('createQty').value),
+                reorderLevel: parseInt(document.getElementById('createReorder').value),
+                location: document.getElementById('createLocation').value,
+                supplier: document.getElementById('createSupplier').value
+            };
+
+            if (!body.code || !body.name || isNaN(body.price)) {
+                return showError('Code, name, and price are required');
+            }
+
+            apiCall(BASE_URL, 'POST', body);
+        }
+
+        function updateItem() {
+            const id = document.getElementById('updateId').value;
+            if (!id) return showError('Item ID is required');
+
+            const body = {};
+            const name = document.getElementById('updateName').value;
+            const price = document.getElementById('updatePrice').value;
+            const qty = document.getElementById('updateQty').value;
+            const reorder = document.getElementById('updateReorder').value;
+            const location = document.getElementById('updateLocation').value;
+            const supplier = document.getElementById('updateSupplier').value;
+
+            if (name) body.name = name;
+            if (price) body.price = parseFloat(price);
+            if (qty) body.quantity = parseInt(qty);
+            if (reorder) body.reorderLevel = parseInt(reorder);
+            if (location) body.location = location;
+            if (supplier) body.supplier = supplier;
+
+            if (Object.keys(body).length === 0) {
+                return showError('At least one field is required');
+            }
+
+            apiCall(BASE_URL + '/' + encodeURIComponent(id), 'PUT', body);
+        }
+
+        function deleteItem() {
+            const id = document.getElementById('deleteId').value;
+            if (!id) return showError('Item ID is required');
+            if (!confirm('Delete item ' + id + '?')) return;
+
+            apiCall(BASE_URL + '/' + encodeURIComponent(id), 'DELETE');
+        }
+
+        function importItems() {
+            apiCall(BASE_URL + '/import', 'POST');
+        }
+
+        // Enter key support
+        document.querySelectorAll('input').forEach(input => {
+            input.addEventListener('keypress', e => {
+                if (e.key === 'Enter') {
+                    const btn = input.closest('.form-group')?.querySelector('button');
+                    if (btn) btn.click();
+                }
+            });
+        });
+    </script>
+</body>
+</html>

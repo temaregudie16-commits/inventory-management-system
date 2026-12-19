@@ -1,0 +1,188 @@
+databaseChangeLog:
+  - changeSet:
+      id: 006-insert-default-data
+      author: inventory-team
+      comment: Insert default categories and admin user
+      changes:
+        - insert:
+            tableName: categories
+            columns:
+              - column:
+                  name: id
+                  value: "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"
+              - column:
+                  name: name
+                  value: "Electronics"
+              - column:
+                  name: description
+                  value: "Electronic devices and components"
+              - column:
+                  name: sort_order
+                  valueNumeric: 1
+              - column:
+                  name: is_active
+                  valueBoolean: true
+              - column:
+                  name: created_at
+                  valueDate: "2024-01-01T00:00:00"
+              - column:
+                  name: updated_at
+                  valueDate: "2024-01-01T00:00:00"
+              - column:
+                  name: created_by
+                  value: "system"
+              - column:
+                  name: updated_by
+                  value: "system"
+              - column:
+                  name: version
+                  valueNumeric: 0
+
+        - insert:
+            tableName: categories
+            columns:
+              - column:
+                  name: id
+                  value: "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12"
+              - column:
+                  name: name
+                  value: "Office Supplies"
+              - column:
+                  name: description
+                  value: "General office supplies and stationery"
+              - column:
+                  name: sort_order
+                  valueNumeric: 2
+              - column:
+                  name: is_active
+                  valueBoolean: true
+              - column:
+                  name: created_at
+                  valueDate: "2024-01-01T00:00:00"
+              - column:
+                  name: updated_at
+                  valueDate: "2024-01-01T00:00:00"
+              - column:
+                  name: created_by
+                  value: "system"
+              - column:
+                  name: updated_by
+                  value: "system"
+              - column:
+                  name: version
+                  valueNumeric: 0
+
+        - insert:
+            tableName: categories
+            columns:
+              - column:
+                  name: id
+                  value: "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13"
+              - column:
+                  name: name
+                  value: "Furniture"
+              - column:
+                  name: description
+                  value: "Office furniture and fixtures"
+              - column:
+                  name: sort_order
+                  valueNumeric: 3
+              - column:
+                  name: is_active
+                  valueBoolean: true
+              - column:
+                  name: created_at
+                  valueDate: "2024-01-01T00:00:00"
+              - column:
+                  name: updated_at
+                  valueDate: "2024-01-01T00:00:00"
+              - column:
+                  name: created_by
+                  value: "system"
+              - column:
+                  name: updated_by
+                  value: "system"
+              - column:
+                  name: version
+                  valueNumeric: 0
+
+        - insert:
+            tableName: categories
+            columns:
+              - column:
+                  name: id
+                  value: "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14"
+              - column:
+                  name: name
+                  value: "Safety Equipment"
+              - column:
+                  name: description
+                  value: "Personal protective equipment and safety gear"
+              - column:
+                  name: sort_order
+                  valueNumeric: 4
+              - column:
+                  name: is_active
+                  valueBoolean: true
+              - column:
+                  name: created_at
+                  valueDate: "2024-01-01T00:00:00"
+              - column:
+                  name: updated_at
+                  valueDate: "2024-01-01T00:00:00"
+              - column:
+                  name: created_by
+                  value: "system"
+              - column:
+                  name: updated_by
+                  value: "system"
+              - column:
+                  name: version
+                  valueNumeric: 0
+
+        # Default admin user (password: admin123 - BCrypt encoded)
+        - insert:
+            tableName: users
+            columns:
+              - column:
+                  name: id
+                  value: "b0eebc99-9c0b-4ef8-bb6d-6bb9bd380b11"
+              - column:
+                  name: username
+                  value: "admin"
+              - column:
+                  name: email
+                  value: "admin@inventory.local"
+              - column:
+                  name: password_hash
+                  value: "$2a$10$N.zmdr9k7uOCQb376NoUnuTJ8iAt6Z5EHsM8lE9lBOsl7iKTVEFDa"
+              - column:
+                  name: full_name
+                  value: "System Administrator"
+              - column:
+                  name: role
+                  value: "ADMIN"
+              - column:
+                  name: is_active
+                  valueBoolean: true
+              - column:
+                  name: is_locked
+                  valueBoolean: false
+              - column:
+                  name: failed_login_attempts
+                  valueNumeric: 0
+              - column:
+                  name: created_at
+                  valueDate: "2024-01-01T00:00:00"
+              - column:
+                  name: updated_at
+                  valueDate: "2024-01-01T00:00:00"
+              - column:
+                  name: created_by
+                  value: "system"
+              - column:
+                  name: updated_by
+                  value: "system"
+              - column:
+                  name: version
+                  valueNumeric: 0

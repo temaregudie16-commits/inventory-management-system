@@ -1,0 +1,94 @@
+databaseChangeLog:
+  - changeSet:
+      id: 005-create-indexes
+      author: inventory-team
+      comment: Create indexes for performance optimization
+      changes:
+        - createIndex:
+            tableName: items
+            indexName: idx_items_category_id
+            columns:
+              - column:
+                  name: category_id
+        - createIndex:
+            tableName: items
+            indexName: idx_items_status
+            columns:
+              - column:
+                  name: status
+        - createIndex:
+            tableName: items
+            indexName: idx_items_is_active
+            columns:
+              - column:
+                  name: is_active
+        - createIndex:
+            tableName: items
+            indexName: idx_items_item_code
+            columns:
+              - column:
+                  name: item_code
+        - createIndex:
+            tableName: items
+            indexName: idx_items_barcode
+            columns:
+              - column:
+                  name: barcode
+        - createIndex:
+            tableName: items
+            indexName: idx_items_low_stock
+            columns:
+              - column:
+                  name: quantity
+              - column:
+                  name: reorder_level
+        - createIndex:
+            tableName: transactions
+            indexName: idx_transactions_item_id
+            columns:
+              - column:
+                  name: item_id
+        - createIndex:
+            tableName: transactions
+            indexName: idx_transactions_transaction_date
+            columns:
+              - column:
+                  name: transaction_date
+        - createIndex:
+            tableName: transactions
+            indexName: idx_transactions_transaction_type
+            columns:
+              - column:
+                  name: transaction_type
+        - createIndex:
+            tableName: transactions
+            indexName: idx_transactions_performed_by_id
+            columns:
+              - column:
+                  name: performed_by_id
+        - createIndex:
+            tableName: transactions
+            indexName: idx_transactions_item_date
+            columns:
+              - column:
+                  name: item_id
+              - column:
+                  name: transaction_date
+        - createIndex:
+            tableName: users
+            indexName: idx_users_username
+            columns:
+              - column:
+                  name: username
+        - createIndex:
+            tableName: users
+            indexName: idx_users_email
+            columns:
+              - column:
+                  name: email
+        - createIndex:
+            tableName: users
+            indexName: idx_users_is_active
+            columns:
+              - column:
+                  name: is_active

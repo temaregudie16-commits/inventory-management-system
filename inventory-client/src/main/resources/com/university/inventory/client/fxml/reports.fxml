@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<ScrollPane xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.university.inventory.client.controller.ReportsController" fitToWidth="true" hbarPolicy="NEVER" styleClass="dashboard-scroll">
+    <content>
+        <VBox spacing="18" styleClass="content-view">
+            <padding><Insets top="22" right="24" bottom="24" left="24"/></padding>
+            <HBox alignment="CENTER_LEFT" spacing="12" styleClass="module-header">
+                <VBox spacing="4"><Label text="Reports" styleClass="section-title"/><Label text="Live inventory and transaction summaries" styleClass="dashboard-subtitle"/></VBox>
+                <Region HBox.hgrow="ALWAYS"/>
+                <DatePicker fx:id="fromDate" promptText="From date" prefWidth="145"/>
+                <DatePicker fx:id="toDate" promptText="To date" prefWidth="145"/>
+                <ProgressIndicator fx:id="loadingIndicator" visible="false" managed="false" prefWidth="22" prefHeight="22"/>
+                <Button text="Apply Dates" styleClass="primary-button" onAction="#handleRefresh"/>
+                <Button text="Clear Dates" styleClass="secondary-button" onAction="#clearDates"/>
+            </HBox>
+            <Label fx:id="statusLabel" text="Loading reports..." wrapText="true" styleClass="form-hint"/>
+            <FlowPane hgap="14" vgap="14" prefWrapLength="1000" styleClass="stats-grid">
+                <VBox styleClass="card stat-card" prefWidth="210"><Label text="Inventory Items" styleClass="stat-title"/><Label fx:id="totalItems" text="—" styleClass="stat-value"/></VBox>
+                <VBox styleClass="card stat-card" prefWidth="210"><Label text="Inventory Value" styleClass="stat-title"/><Label fx:id="inventoryValue" text="—" styleClass="stat-value"/></VBox>
+                <VBox styleClass="card stat-card" prefWidth="210"><Label text="Transactions" styleClass="stat-title"/><Label fx:id="transactionCount" text="—" styleClass="stat-value"/></VBox>
+                <VBox styleClass="card stat-card" prefWidth="210"><Label text="IN / OUT Value" styleClass="stat-title"/><Label fx:id="movementValue" text="—" styleClass="stat-value"/></VBox>
+            </FlowPane>
+            <VBox styleClass="card dashboard-table-card" spacing="10">
+                <Label text="Inventory by Category" styleClass="card-header"/>
+                <TableView fx:id="categoryTable" prefHeight="260" styleClass="module-table">
+                    <columns>
+                        <TableColumn fx:id="categoryName" text="Category" prefWidth="240"/>
+                        <TableColumn fx:id="categoryItems" text="Items" prefWidth="120"/>
+                        <TableColumn fx:id="categoryLowStock" text="Low Stock" prefWidth="140"/>
+                        <TableColumn fx:id="categoryValue" text="Inventory Value" prefWidth="190"/>
+                    </columns>
+                </TableView>
+            </VBox>
+            <VBox styleClass="card dashboard-table-card" spacing="10">
+                <Label text="Daily Transaction Activity" styleClass="card-header"/>
+                <TableView fx:id="dailyTable" prefHeight="260" styleClass="module-table">
+                    <columns>
+                        <TableColumn fx:id="dailyDate" text="Date" prefWidth="220"/>
+                        <TableColumn fx:id="dailyCount" text="Transactions" prefWidth="150"/>
+                        <TableColumn fx:id="dailyInbound" text="Stock In" prefWidth="140"/>
+                        <TableColumn fx:id="dailyOutbound" text="Stock Out" prefWidth="140"/>
+                        <TableColumn fx:id="dailyValue" text="Total Value" prefWidth="180"/>
+                    </columns>
+                </TableView>
+            </VBox>
+        </VBox>
+    </content>
+</ScrollPane>

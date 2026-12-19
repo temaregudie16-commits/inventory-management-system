@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.university.inventory.client.controller.ItemsController"
+      spacing="16"
+      styleClass="items-view">
+
+    <padding>
+        <Insets top="20" right="20" bottom="20" left="20"/>
+    </padding>
+
+    <!-- Module Header -->
+    <VBox spacing="12" styleClass="module-header">
+
+        <HBox alignment="CENTER_LEFT" spacing="12">
+
+            <VBox spacing="4">
+                <Label text="Items" styleClass="section-title"/>
+                <Label text="Search, review, and manage inventory records"
+                       styleClass="dashboard-subtitle"/>
+            </VBox>
+
+            <Region HBox.hgrow="ALWAYS"/>
+
+            <Button text="Import CSV" styleClass="secondary-button" onAction="#handleImportCsv"/>
+            <Button text="Import Excel" styleClass="secondary-button" onAction="#handleImportExcel"/>
+            <Button text="Export CSV" styleClass="secondary-button" onAction="#handleExportCsv"/>
+            <Button text="Export Excel" styleClass="secondary-button" onAction="#handleExportExcel"/>
+            <Button fx:id="addItemButton"
+                    text="Add Item"
+                    styleClass="primary-button"
+                    onAction="#handleAddItem"/>
+
+        </HBox>
+
+        <!-- Search and Filters -->
+        <HBox spacing="10"
+              alignment="CENTER_LEFT"
+              styleClass="filter-toolbar">
+
+            <TextField fx:id="searchField"
+                       promptText="Search by item name or code"
+                       prefWidth="260"
+                       onAction="#handleSearch"/>
+
+            <ComboBox fx:id="statusFilter"
+                      promptText="All statuses"
+                      prefWidth="155"
+                      onAction="#handleSearch"/>
+
+            <ComboBox fx:id="categoryFilter"
+                      promptText="All categories"
+                      prefWidth="190"
+                      onAction="#handleSearch"/>
+
+            <Button text="Reset Filters"
+                    styleClass="secondary-button"
+                    onAction="#handleResetFilters"/>
+
+            <ProgressIndicator fx:id="itemsLoading"
+                               prefWidth="20"
+                               prefHeight="20"
+                               visible="false"
+                               managed="false"/>
+
+        </HBox>
+
+    </VBox>
+
+    <!-- Status Message -->
+    <Label fx:id="itemsStatusLabel"
+           text=""
+           styleClass="form-hint"
+           wrapText="true"/>
+
+    <!-- Items Table Card -->
+    <VBox styleClass="card table-panel"
+          VBox.vgrow="ALWAYS">
+
+        <padding>
+            <Insets top="0" right="0" bottom="0" left="0"/>
+        </padding>
+
+        <TableView fx:id="itemsTable"
+                   VBox.vgrow="ALWAYS"
+                   onMouseClicked="#handleTableClick"
+                   styleClass="module-table">
+
+            <columns>
+
+                <TableColumn fx:id="colImage"
+                             text="Photo"
+                             prefWidth="74"
+                             minWidth="64"
+                             sortable="false"/>
+
+                <TableColumn fx:id="colItemCode"
+                             text="Code"
+                             prefWidth="120"/>
+
+                <TableColumn fx:id="colName"
+                             text="Name"
+                             prefWidth="220"/>
+
+                <TableColumn fx:id="colCategory"
+                             text="Category"
+                             prefWidth="140"/>
+
+                <TableColumn fx:id="colUnit"
+                             text="Unit"
+                             prefWidth="80"/>
+
+                <TableColumn fx:id="colPrice"
+                             text="Unit Price"
+                             prefWidth="110"/>
+
+                <TableColumn fx:id="colQuantity"
+                             text="Qty"
+                             prefWidth="70"/>
+
+                <TableColumn fx:id="colReorder"
+                             text="Reorder"
+                             prefWidth="80"/>
+
+                <TableColumn fx:id="colLocation"
+                             text="Location"
+                             prefWidth="120"/>
+
+                <TableColumn fx:id="colStatus"
+                             text="Status"
+                             prefWidth="100"/>
+
+                <TableColumn fx:id="colActions"
+                             text="Actions"
+                             prefWidth="120"/>
+
+            </columns>
+
+        </TableView>
+
+        <!-- Pagination -->
+        <HBox alignment="CENTER" spacing="10">
+
+            <padding>
+                <Insets top="16" right="16" bottom="16" left="16"/>
+            </padding>
+
+            <Label fx:id="paginationInfo"
+                   text="Showing 0 of 0 items"
+                   styleClass="pagination-info"/>
+
+            <Region HBox.hgrow="ALWAYS"/>
+
+            <Button fx:id="prevPageBtn"
+                    text="← Previous"
+                    styleClass="secondary-button"
+                    onAction="#handlePrevPage"
+                    disable="true"/>
+
+            <Button fx:id="nextPageBtn"
+                    text="Next →"
+                    styleClass="secondary-button"
+                    onAction="#handleNextPage"
+                    disable="true"/>
+
+            <ComboBox fx:id="pageSizeCombo"
+                      prefWidth="100"
+                      onAction="#handlePageSizeChange"/>
+
+        </HBox>
+
+    </VBox>
+
+</VBox>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<VBox xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.university.inventory.client.controller.LowStockController" spacing="16" styleClass="content-view">
+    <HBox alignment="CENTER_LEFT" spacing="12" styleClass="module-header">
+        <VBox spacing="4"><Label text="Stock Alerts" styleClass="section-title"/><Label text="Live items at or below their reorder threshold" styleClass="dashboard-subtitle"/></VBox>
+        <Region HBox.hgrow="ALWAYS"/>
+        <TextField fx:id="searchField" promptText="Search item or category" onAction="#handleSearch" prefWidth="230"/>
+        <Button text="Search" styleClass="secondary-button" onAction="#handleSearch"/>
+        <Button text="Refresh" styleClass="secondary-button" onAction="#handleRefresh"/>
+    </HBox>
+    <Label fx:id="statusLabel" text="Loading stock alerts..." styleClass="form-hint" wrapText="true"/>
+    <TableView fx:id="lowStockTable" VBox.vgrow="ALWAYS" styleClass="module-table">
+        <placeholder><Label text="Loading stock alerts..."/></placeholder>
+        <columns>
+            <TableColumn fx:id="colName" text="Item Name" prefWidth="210"/>
+            <TableColumn fx:id="colCategory" text="Category" prefWidth="170"/>
+            <TableColumn fx:id="colQty" text="Available Quantity" prefWidth="150"/>
+            <TableColumn fx:id="colReorder" text="Reorder Level" prefWidth="140"/>
+            <TableColumn fx:id="colStatus" text="Status" prefWidth="140"/>
+        </columns>
+    </TableView>
+</VBox>

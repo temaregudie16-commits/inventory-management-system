@@ -1,0 +1,64 @@
+@startuml
+' Stock Transaction Sequence Diagram
+
+actor "Staff/Manager/Admin" as User
+participant "JavaFX Client\n(Items/Transactions)" as Client
+participant "Spring Boot API\n(TransactionController)" as TxnController
+participant "TransactionService" as TxnService
+participant "ItemService" as ItemService
+participant "TransactionRepository" as TxnRepository
+participant "ItemRepository" as ItemRepository
+participant "UserRepository" as UserRepository
+participant "Database" as DB
+
+User -> Client: Clicks "Add Transaction"\nSelects item, type, qty\nClicks "Save"
+Client -> TxnController: POST /api/transactions\n{TransactionDTO}
+TxnController -> TxnController: @PreAuthorize check
+TxnController -> TxnService: create(txnDTO, username)
+TxnService -> TxnService: validateTransaction(txnDTO)
+TxnService -> UserRepository: findByUsername(username)
+UserRepository -> DB: SELECT * FROM users WHERE username = ?
+DB --> UserRepository: User entity
+UserRepository --> TxnService: Optional<User>
+
+TxnService -> ItemRepository: findById(itemId)
+ItemRepository -> DB: SELECT * FROM items WHERE id = ? FOR UPDATE
+DB --> ItemRepository: Item entity (locked)
+ItemRepository --> TxnService: Optional<Item>
+
+alt Item Not Found
+    TxnService --> TxnController: ResourceNotFoundException
+else Item Found
+    alt Outbound Transaction (ISSUE, ADJUSTMENT_DECREASE, etc.)
+        TxnService -> TxnService: Check if item.quantity >= txnDTO.quantity
+        alt Insufficient Stock
+            TxnService --> TxnController: InsufficientStockException
+            TxnController --> Client: 409 Conflict
+        else Sufficient Stock
+            TxnService -> ItemService: adjustStock(itemId, -qty, reason, username)
+            ItemService -> ItemRepository: save(item with new quantity)
+            ItemRepository -> DB: UPDATE items SET quantity = ?, version = version + 1 WHERE id = ?
+        end
+    else Inbound Transaction (RECEIPT, ADJUSTMENT_INCREASE, etc.)
+        TxnService -> ItemService: adjustStock(itemId, +qty, reason, username)
+        ItemService -> ItemRepository: save(item with new quantity)
+        ItemRepository -> DB: UPDATE items SET quantity = ?, version = version + 1 WHERE id = ?
+    end
+
+    TxnService -> TransactionMapper: toEntity(txnDTO)
+    TransactionMapper --> TxnService: Transaction entity
+    TxnService -> TxnService: setPerformedBy(user), setPerformedByName()
+    TxnService -> TxnService: calculateTotalCost()
+    TxnService -> TxnRepository: save(transaction)
+    TxnRepository -> DB: INSERT INTO transactions (...) VALUES (...)
+    DB --> TxnRepository: Saved Transaction
+    TxnRepository --> TxnService: Transaction entity
+
+    TxnService -> TransactionMapper: toDTO(transaction)
+    TransactionMapper --> TxnService: TransactionDTO
+    TxnService --> TxnController: TransactionDTO
+    TxnController --> Client: 200 OK\n{TransactionDTO}
+    Client --> User: Show success\nRefresh views
+end
+
+@enduml

@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.chart.BarChart?>
+<?import javafx.scene.chart.CategoryAxis?>
+<?import javafx.scene.chart.NumberAxis?>
+<?import javafx.scene.chart.PieChart?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<ScrollPane xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.university.inventory.client.controller.DashboardController"
+            fitToWidth="true" fitToHeight="false" hbarPolicy="NEVER"
+            styleClass="dashboard-scroll">
+    <content>
+        <VBox spacing="22" styleClass="dashboard-view">
+            <padding><Insets top="22" right="24" bottom="26" left="24"/></padding>
+
+            <HBox alignment="CENTER_LEFT" spacing="12">
+                <VBox spacing="4">
+                    <Label fx:id="dashboardTitle" text="Dashboard" styleClass="section-title"/>
+                    <Label fx:id="dashboardSubtitle" text="Inventory overview and activity" styleClass="dashboard-subtitle"/>
+                </VBox>
+                <Region HBox.hgrow="ALWAYS"/>
+                <ProgressIndicator fx:id="dashboardLoading" prefWidth="22" prefHeight="22"
+                                   visible="false" managed="false"/>
+                <Button text="View items" styleClass="secondary-button" onAction="#navigateToItems"/>
+                <Button text="Refresh" styleClass="secondary-button" onAction="#handleRefresh"/>
+            </HBox>
+
+            <Label fx:id="summaryStatusLabel" text="Loading dashboard data..."
+                   visible="false" managed="false" styleClass="connection-status" wrapText="true"/>
+
+            <FlowPane fx:id="statsContainer" hgap="14" vgap="14" prefWrapLength="1100"
+                      styleClass="stats-grid"/>
+
+            <Label text="Inventory Analytics" styleClass="subsection-title"/>
+            <FlowPane hgap="16" vgap="16" prefWrapLength="1100" styleClass="dashboard-panels">
+                <VBox styleClass="card chart-card" prefWidth="490" minWidth="320" HBox.hgrow="ALWAYS">
+                    <HBox alignment="CENTER_LEFT" spacing="8">
+                        <Label text="Items by Category" styleClass="card-header"/>
+                    </HBox>
+                    <StackPane minHeight="245" prefHeight="265">
+                        <BarChart fx:id="itemsByCategoryChart" animated="false" legendVisible="false"
+                                  categoryGap="12" barGap="3">
+                            <xAxis><CategoryAxis label="Category"/></xAxis>
+                            <yAxis><NumberAxis label="Items" forceZeroInRange="true"/></yAxis>
+                        </BarChart>
+                        <Label fx:id="itemsByCategoryEmpty" text="No category data is available."
+                               styleClass="chart-empty" visible="false" managed="false" wrapText="true"/>
+                    </StackPane>
+                </VBox>
+                <VBox styleClass="card chart-card" prefWidth="350" minWidth="300" HBox.hgrow="ALWAYS">
+                    <Label text="Stock Distribution" styleClass="card-header"/>
+                    <StackPane minHeight="245" prefHeight="265">
+                        <PieChart fx:id="stockDistributionChart" animated="false"/>
+                        <Label fx:id="stockDistributionEmpty" text="No stock data is available."
+                               styleClass="chart-empty" visible="false" managed="false" wrapText="true"/>
+                    </StackPane>
+                </VBox>
+                <VBox styleClass="card chart-card" prefWidth="490" minWidth="320" HBox.hgrow="ALWAYS">
+                    <Label text="Inventory Value by Category" styleClass="card-header"/>
+                    <StackPane minHeight="245" prefHeight="265">
+                        <BarChart fx:id="inventoryValueChart" animated="false" legendVisible="false"
+                                  categoryGap="12" barGap="3">
+                            <xAxis><CategoryAxis label="Category"/></xAxis>
+                            <yAxis><NumberAxis label="Inventory Value" forceZeroInRange="true"/></yAxis>
+                        </BarChart>
+                        <Label fx:id="inventoryValueEmpty" text="No inventory value data is available."
+                               styleClass="chart-empty" visible="false" managed="false" wrapText="true"/>
+                    </StackPane>
+                </VBox>
+                <VBox styleClass="card chart-card" prefWidth="350" minWidth="300" HBox.hgrow="ALWAYS">
+                    <Label text="Stock IN vs Stock OUT" styleClass="card-header"/>
+                    <StackPane minHeight="245" prefHeight="265">
+                        <BarChart fx:id="transactionChart" animated="false" legendVisible="true"
+                                  categoryGap="18" barGap="4">
+                            <xAxis><CategoryAxis label="Movement"/></xAxis>
+                            <yAxis><NumberAxis label="Quantity" forceZeroInRange="true"/></yAxis>
+                        </BarChart>
+                        <Label fx:id="transactionChartEmpty" text="No transaction data is available."
+                               styleClass="chart-empty" visible="false" managed="false" wrapText="true"/>
+                    </StackPane>
+                </VBox>
+            </FlowPane>
+
+            <FlowPane hgap="16" vgap="16" prefWrapLength="1100" styleClass="dashboard-panels">
+                <VBox styleClass="card dashboard-table-card" prefWidth="490"
+                      minWidth="340" HBox.hgrow="ALWAYS">
+                    <HBox alignment="CENTER_LEFT" spacing="8">
+                        <Label text="Low Stock Alerts" styleClass="card-header"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <TextField fx:id="lowStockSearchField" promptText="Search alerts" prefWidth="150" onAction="#handleTableSearch"/>
+                        <Button text="Search" styleClass="text-button" onAction="#handleTableSearch"/>
+                        <Button text="View All" styleClass="text-button" onAction="#navigateToLowStock"/>
+                    </HBox>
+                    <TableView fx:id="lowStockTable" prefHeight="260" minHeight="180">
+                        <placeholder><Label fx:id="lowStockPlaceholder" text="Loading low-stock alerts..." wrapText="true"/></placeholder>
+                        <columns>
+                            <TableColumn fx:id="alertItemNameCol" text="Item Name" minWidth="110"/>
+                            <TableColumn fx:id="alertCategoryCol" text="Category" minWidth="90"/>
+                            <TableColumn fx:id="alertQtyCol" text="Available Qty" minWidth="85"/>
+                            <TableColumn fx:id="alertReorderCol" text="Reorder Level" minWidth="82"/>
+                            <TableColumn fx:id="alertStatusCol" text="Status" minWidth="85"/>
+                        </columns>
+                    </TableView>
+                </VBox>
+
+                <VBox styleClass="card dashboard-table-card" prefWidth="490"
+                      minWidth="340" HBox.hgrow="ALWAYS">
+                    <HBox alignment="CENTER_LEFT" spacing="8">
+                        <Label text="Recent Transactions" styleClass="card-header"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <TextField fx:id="transactionSearchField" promptText="Search transactions" prefWidth="160" onAction="#handleTableSearch"/>
+                        <Button text="Search" styleClass="text-button" onAction="#handleTableSearch"/>
+                        <Button text="View All" styleClass="text-button" onAction="#navigateToTransactions"/>
+                    </HBox>
+                    <TableView fx:id="recentTxnTable" prefHeight="260" minHeight="180">
+                        <placeholder><Label fx:id="recentTxnPlaceholder" text="Loading recent transactions..." wrapText="true"/></placeholder>
+                        <columns>
+                            <TableColumn fx:id="txnNumberCol" text="Transaction ID" minWidth="110"/>
+                            <TableColumn fx:id="txnItemCol" text="Item Name" minWidth="100"/>
+                            <TableColumn fx:id="txnTypeCol" text="Type" minWidth="80"/>
+                            <TableColumn fx:id="txnQtyCol" text="Quantity" minWidth="65"/>
+                            <TableColumn fx:id="txnDateCol" text="Date" minWidth="110"/>
+                            <TableColumn fx:id="txnStatusCol" text="Status" minWidth="75"/>
+                        </columns>
+                    </TableView>
+                </VBox>
+            </FlowPane>
+
+            <VBox styleClass="card dashboard-table-card">
+                <Label text="Items by Category" styleClass="card-header"/>
+                <TableView fx:id="categoryTable" prefHeight="250" minHeight="160">
+                    <placeholder><Label fx:id="categoryPlaceholder" text="Loading category summaries..." wrapText="true"/></placeholder>
+                    <columns>
+                        <TableColumn fx:id="catNameCol" text="Category Name" minWidth="140"/>
+                        <TableColumn fx:id="catItemCountCol" text="Number of Items" minWidth="120"/>
+                        <TableColumn fx:id="catValueCol" text="Total Inventory Value" minWidth="165"/>
+                        <TableColumn fx:id="catLowStockCol" text="Low Stock Count" minWidth="130"/>
+                    </columns>
+                </TableView>
+            </VBox>
+        </VBox>
+    </content>
+</ScrollPane>

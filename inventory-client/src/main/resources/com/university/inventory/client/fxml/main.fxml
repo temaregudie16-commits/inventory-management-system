@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.SVGPath?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.university.inventory.client.controller.MainController"
+            styleClass="main-root">
+
+    <!-- Global page header -->
+    <top>
+        <ToolBar styleClass="main-toolbar">
+            <HBox spacing="18" alignment="CENTER_LEFT" maxWidth="Infinity">
+                <VBox spacing="3" minWidth="170">
+                    <Label fx:id="pageTitle" text="Dashboard" styleClass="app-title"/>
+                    <Label text="University Inventory" styleClass="header-caption"/>
+                </VBox>
+                <Region HBox.hgrow="ALWAYS"/>
+                <HBox styleClass="global-search" alignment="CENTER_LEFT" spacing="8" maxWidth="390" HBox.hgrow="ALWAYS">
+                    <Label fx:id="globalSearchIcon" styleClass="header-icon"/>
+                    <TextField fx:id="globalSearchField" promptText="Search items by name or code" onAction="#handleGlobalSearch" HBox.hgrow="ALWAYS"/>
+                    <Button text="Search" onAction="#handleGlobalSearch" styleClass="search-submit"/>
+                </HBox>
+                <Button fx:id="notificationButton" onAction="#handleNotifications" styleClass="notification-button" accessibleText="Open stock alerts">
+                    <graphic><StackPane><Label fx:id="notificationIcon"/><Label fx:id="notificationCount" text="0" styleClass="notification-count"/></StackPane></graphic>
+                </Button>
+                <VBox spacing="2" styleClass="header-profile">
+                    <Label fx:id="topUserName" text="" styleClass="profile-name"/>
+                    <Label fx:id="topUserRole" text="" styleClass="profile-role"/>
+                </VBox>
+                <Button fx:id="refreshButton" text="Refresh" onAction="#handleRefresh" styleClass="toolbar-button"/>
+            </HBox>
+        </ToolBar>
+    </top>
+
+    <!-- Left Navigation -->
+    <left>
+        <ScrollPane styleClass="sidebar-scroll" fitToWidth="true"
+                    hbarPolicy="NEVER" vbarPolicy="AS_NEEDED"
+                    prefWidth="238" minWidth="190" maxWidth="270">
+            <content>
+        <VBox styleClass="sidebar" minHeight="0">
+
+            <padding>
+                <Insets top="10"/>
+            </padding>
+
+            <HBox spacing="11" alignment="CENTER_LEFT" styleClass="sidebar-brand">
+                <StackPane styleClass="brand-mark">
+                    <ImageView fx:id="universityLogoImage" fitWidth="31" fitHeight="31" preserveRatio="true"/>
+                </StackPane>
+                <VBox spacing="2"><Label text="INVENTORY" styleClass="brand-title"/><Label text="CONTROL CENTER" styleClass="brand-caption"/></VBox>
+            </HBox>
+
+            <Label text="WORKSPACE" styleClass="sidebar-section-title">
+                <padding>
+                    <Insets left="15" bottom="5"/>
+                </padding>
+            </Label>
+
+            <VBox fx:id="navDashboard" styleClass="nav-item"
+                  onMouseClicked="#navigateToDashboard">
+                <HBox spacing="12" alignment="CENTER_LEFT"><Label styleClass="nav-icon"/><Label text="Dashboard" styleClass="nav-label"/></HBox>
+            </VBox>
+
+            <Label text="OPERATIONS" styleClass="sidebar-section-title">
+                <padding>
+                    <Insets left="15" top="15" bottom="5"/>
+                </padding>
+            </Label>
+
+            <VBox fx:id="navItems" styleClass="nav-item"
+                  onMouseClicked="#navigateToItems">
+                <HBox spacing="12" alignment="CENTER_LEFT"><Label styleClass="nav-icon"/><Label text="Items" styleClass="nav-label"/></HBox>
+            </VBox>
+
+            <VBox fx:id="navCategories" styleClass="nav-item"
+                  onMouseClicked="#navigateToCategories">
+                <HBox spacing="12" alignment="CENTER_LEFT"><Label styleClass="nav-icon"/><Label text="Categories" styleClass="nav-label"/></HBox>
+            </VBox>
+
+            <VBox fx:id="navLocations" styleClass="nav-item"
+                  onMouseClicked="#navigateToLocations">
+                <HBox spacing="12" alignment="CENTER_LEFT"><Label styleClass="nav-icon"/><Label text="Storage Locations" styleClass="nav-label"/></HBox>
+            </VBox>
+
+            <VBox fx:id="navTransactions" styleClass="nav-item"
+                  onMouseClicked="#navigateToTransactions">
+                <HBox spacing="12" alignment="CENTER_LEFT"><Label styleClass="nav-icon"/><Label text="Transactions" styleClass="nav-label"/></HBox>
+            </VBox>
+
+            <VBox fx:id="navStockIn" styleClass="nav-item" onMouseClicked="#navigateToStockIn">
+                <HBox spacing="12" alignment="CENTER_LEFT"><Label styleClass="nav-icon"/><Label text="Stock In" styleClass="nav-label"/></HBox>
+            </VBox>
+
+            <VBox fx:id="navStockOut" styleClass="nav-item" onMouseClicked="#navigateToStockOut">
+                <HBox spacing="12" alignment="CENTER_LEFT"><Label styleClass="nav-icon"/><Label text="Stock Out" styleClass="nav-label"/></HBox>
+            </VBox>
+
+            <VBox fx:id="navLowStock" styleClass="nav-item"
+                  onMouseClicked="#navigateToLowStock">
+                <HBox spacing="12" alignment="CENTER_LEFT"><Label styleClass="nav-icon"/><Label text="Low Stock" styleClass="nav-label"/><Region HBox.hgrow="ALWAYS"/><Label fx:id="navAlertCount" text="0" styleClass="nav-alert-count" visible="false" managed="false"/></HBox>
+            </VBox>
+
+            <Label fx:id="adminSectionTitle" text="MANAGEMENT" styleClass="sidebar-section-title">
+                <padding>
+                    <Insets left="15" top="15" bottom="5"/>
+                </padding>
+            </Label>
+
+                <VBox fx:id="navUsers" styleClass="nav-item"
+                  onMouseClicked="#navigateToUsers"
+                  visible="false" managed="false">
+                <HBox spacing="12" alignment="CENTER_LEFT"><Label styleClass="nav-icon"/><Label text="Users" styleClass="nav-label"/></HBox>
+            </VBox>
+
+            <VBox fx:id="navReports" styleClass="nav-item" onMouseClicked="#navigateToReports"
+                  visible="false" managed="false">
+                <HBox spacing="12" alignment="CENTER_LEFT"><Label styleClass="nav-icon"/><Label text="Reports" styleClass="nav-label"/></HBox>
+            </VBox>
+
+            <VBox fx:id="navProfile" styleClass="nav-item" onMouseClicked="#navigateToProfile">
+                <HBox spacing="12" alignment="CENTER_LEFT"><Label styleClass="nav-icon"/><Label fx:id="profileNavLabel" text="My Profile" styleClass="nav-label"/></HBox>
+            </VBox>
+
+            <VBox fx:id="navSettings" styleClass="nav-item"
+                  onMouseClicked="#navigateToSettings">
+                <HBox spacing="12" alignment="CENTER_LEFT"><Label styleClass="nav-icon"/><Label text="Settings" styleClass="nav-label"/></HBox>
+            </VBox>
+
+            <Region VBox.vgrow="ALWAYS"/>
+
+            <VBox styleClass="sidebar-profile" spacing="7">
+                <HBox spacing="9" alignment="CENTER_LEFT">
+                    <StackPane prefWidth="34" prefHeight="34" styleClass="sidebar-avatar-frame">
+                        <ImageView fx:id="userAvatarImage" fitWidth="32" fitHeight="32" preserveRatio="true"/>
+                        <Label fx:id="userAvatarPlaceholder" text="U" styleClass="sidebar-avatar-placeholder" mouseTransparent="true"/>
+                    </StackPane>
+                    <Label fx:id="userLabel" text="" styleClass="user-info" wrapText="true"/>
+                </HBox>
+                <Button fx:id="logoutButton" text="Log Out" onAction="#handleLogout" styleClass="toolbar-button danger" maxWidth="Infinity"/>
+            </VBox>
+
+            <Separator/>
+
+            <Label fx:id="versionLabel" text="v1.0.0"
+                   styleClass="version-label">
+                <padding>
+                    <Insets left="15" top="10" bottom="10"/>
+                </padding>
+            </Label>
+        </VBox>
+            </content>
+        </ScrollPane>
+    </left>
+
+    <!-- Center Content Area -->
+    <center>
+        <StackPane fx:id="contentArea" styleClass="content-area">
+            <Label text="Select a navigation item"
+                   styleClass="placeholder-text"/>
+        </StackPane>
+    </center>
+
+    <!-- Application status -->
+    <bottom>
+        <HBox spacing="10"
+              alignment="CENTER_LEFT"
+              styleClass="status-bar">
+
+            <Label fx:id="statusLabel" text="Ready"/>
+
+            <Region HBox.hgrow="ALWAYS"/>
+
+        </HBox>
+    </bottom>
+
+</BorderPane>

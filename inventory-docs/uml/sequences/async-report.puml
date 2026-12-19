@@ -1,0 +1,55 @@
+@startuml
+' Async Report Generation Sequence Diagram
+
+actor "Manager/Admin" as User
+participant "JavaFX Client" as Client
+participant "Spring Boot API\n(ReportController)" as ReportController
+participant "ReportService" as ReportService
+participant "ReportExecutor\n(Thread Pool)" as Executor
+participant "ItemService" as ItemService
+participant "FileService" as FileService
+participant "Database" as DB
+
+User -> Client: Clicks "Generate Report"\nSelects date range
+Client -> ReportController: POST /api/reports/inventory-summary-async
+ReportController -> ReportService: generateInventorySummaryReportAsync()
+ReportService -> Executor: @Async("reportExecutor")\nsubmit report task
+ReportController --> Client: 202 Accepted\n{taskId: "report-123"}
+Client --> User: Show "Report generation started..."
+
+par Background Report Generation
+    Executor -> ReportService: execute generateInventorySummaryReportAsync()
+    ReportService -> ItemService: generateInventorySummaryReport()
+    ItemService -> ItemRepository: countActiveItems(), countLowStockItems(),\n  countOutOfStockItems(), getTotalInventoryValue(),\n  getTotalAssetValue()
+    ItemRepository -> DB: Multiple aggregate queries
+    DB --> ItemRepository: Results
+    ItemRepository --> ItemService: Counts and values
+    ItemService -> ItemRepository: findLowStockItems(), findOutOfStockItems()
+    ItemRepository -> DB: SELECT * FROM items WHERE quantity <= reorder_level
+    DB --> ItemRepository: Low/Out of stock items
+    ItemRepository --> ItemService: List<ItemDTO>
+    ItemService -> ItemService: Build InventorySummaryReportDTO
+    ItemService --> ReportService: InventorySummaryReportDTO
+    ReportService -> FileService: exportItemsToCsvAsync(allItems)
+    FileService -> Executor: @Async("taskExecutor")\nsubmit export task
+    Executor -> FileService: execute exportItemsToCsvAsync()
+    FileService -> FileService: Generate CSV using streams
+    FileService --> Executor: byte[] csvData
+    FileService -> FileService: saveFile("inventory-report-123.csv", csvData)
+end
+
+Client -> Client: Poll /api/reports/status/{taskId}
+ReportController -> ReportService: getReportStatus(taskId)
+ReportService --> ReportController: {status: "COMPLETED", downloadUrl: "..."}
+ReportController --> Client: 200 OK
+Client --> User: Show "Report ready" with download link
+
+User -> Client: Clicks download link
+Client -> ReportController: GET /api/reports/download/inventory-report-123.csv
+ReportController -> FileService: readFile("inventory-report-123.csv")
+FileService -> FileService: Files.readAllBytes()
+FileService --> ReportController: byte[]
+ReportController --> Client: 200 OK\nContent-Type: text/csv\nAttachment header
+Client --> User: File downloads
+
+@enduml

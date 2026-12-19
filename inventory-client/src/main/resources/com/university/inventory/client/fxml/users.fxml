@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<VBox xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.university.inventory.client.controller.UsersController" spacing="18" styleClass="content-view">
+    <padding><javafx.geometry.Insets top="24" right="28" bottom="28" left="28"/></padding>
+    <HBox alignment="CENTER_LEFT" spacing="14" styleClass="module-header">
+        <VBox spacing="5"><Label text="User management" styleClass="section-title"/><Label text="Manage accounts, access roles, and active status" styleClass="dashboard-subtitle"/></VBox>
+        <Region HBox.hgrow="ALWAYS"/>
+        <TextField fx:id="searchField" promptText="Search accounts" prefWidth="230" onAction="#handleSearch"/>
+        <Button text="Search" styleClass="secondary-button" onAction="#handleSearch"/>
+        <Button text="Refresh" styleClass="secondary-button" onAction="#handleRefresh"/>
+        <Button fx:id="addUserButton" text="Add user" styleClass="primary-button" onAction="#handleAddUser"/>
+    </HBox>
+    <Label fx:id="statusLabel" text="" styleClass="form-hint" wrapText="true"/>
+    <VBox styleClass="card table-panel" VBox.vgrow="ALWAYS">
+        <TableView fx:id="usersTable" VBox.vgrow="ALWAYS" styleClass="module-table">
+            <placeholder><Label text="Loading user accounts..."/></placeholder>
+            <columns>
+                <TableColumn fx:id="colUsername" text="Username" prefWidth="140"/>
+                <TableColumn fx:id="colFullName" text="Full name" prefWidth="180"/>
+                <TableColumn fx:id="colEmail" text="Email" prefWidth="210"/>
+                <TableColumn fx:id="colRole" text="Role" prefWidth="140"/>
+                <TableColumn fx:id="colActive" text="Status" prefWidth="95"/>
+                <TableColumn fx:id="colActions" text="Actions" prefWidth="170"/>
+            </columns>
+        </TableView>
+    </VBox>
+</VBox>

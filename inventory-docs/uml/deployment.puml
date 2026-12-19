@@ -1,0 +1,32 @@
+@startuml
+' Inventory Management System - Deployment Diagram
+
+node "Developer Workstation" {
+    [JavaFX Client\ninventory-client.jar]
+}
+
+node "Application Server" {
+    [Spring Boot API\ninventory-backend.jar] as API
+    [PostgreSQL 16] as DB
+}
+
+node "Build/CI Server" {
+    [Maven 3.9+] as Maven
+    [Git Repository] as Git
+}
+
+cloud "External Systems" {
+    [Email Server] as Email
+    [File Storage] as Storage
+}
+
+[JavaFX Client] --> API : HTTPS/REST/JSON\nPort 8443
+API --> DB : JDBC\nPort 5432
+API --> Email : SMTP\nPort 587
+API --> Storage : S3/FS API
+
+Maven --> Git : Pull source
+Maven --> API : Build & Deploy
+Maven --> [JavaFX Client] : Build
+
+@enduml

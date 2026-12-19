@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<VBox xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.university.inventory.client.controller.StorageLocationsController"
+      spacing="16" styleClass="content-view storage-locations-view">
+    <padding><Insets top="22" right="24" bottom="24" left="24"/></padding>
+    <HBox alignment="CENTER_LEFT" spacing="12">
+        <VBox spacing="4">
+            <Label text="Storage Locations" styleClass="section-title"/>
+            <Label text="Manage the hierarchy: Warehouse â†’ Room â†’ Shelf â†’ Rack â†’ Bin" styleClass="dashboard-subtitle"/>
+        </VBox>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button text="Refresh" onAction="#refresh" styleClass="secondary-button"/>
+        <Button fx:id="addButton" text="Add Location" onAction="#add" styleClass="primary-button"/>
+        <Button fx:id="editButton" text="Edit Selected" onAction="#editSelected" styleClass="secondary-button"/>
+        <Button fx:id="deactivateButton" text="Deactivate" onAction="#deactivateSelected" styleClass="secondary-button"/>
+    </HBox>
+    <Label fx:id="statusLabel" text="Loadingâ€¦" styleClass="form-hint" wrapText="true"/>
+    <VBox styleClass="card table-panel" VBox.vgrow="ALWAYS">
+        <TableView fx:id="table" VBox.vgrow="ALWAYS" styleClass="module-table">
+            <columns>
+                <TableColumn fx:id="codeColumn" text="Code" prefWidth="140"/>
+                <TableColumn fx:id="nameColumn" text="Location Name" prefWidth="260"/>
+                <TableColumn fx:id="typeColumn" text="Type" prefWidth="160"/>
+                <TableColumn fx:id="parentColumn" text="Parent Location" prefWidth="260"/>
+            </columns>
+        </TableView>
+    </VBox>
+</VBox>

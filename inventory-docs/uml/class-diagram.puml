@@ -1,0 +1,434 @@
+@startuml
+' Inventory Management System - Class Diagram
+' Render with: plantuml class-diagram.puml
+
+skinparam linetype ortho
+skinparam shadowing false
+skinparam defaultFontName "Monospace"
+skinparam classAttributeIconSize 0
+
+package "com.university.inventory.shared" {
+    package "dto" {
+        abstract class BaseDTO {
+            +id: UUID
+            +createdAt: LocalDateTime
+            +updatedAt: LocalDateTime
+            +createdBy: String
+            +updatedBy: String
+            +version: int
+        }
+
+        class CategoryDTO {
+            +name: String
+            +description: String
+            +iconName: String
+            +sortOrder: Integer
+            +isActive: Boolean
+        }
+
+        class ItemDTO {
+            +itemCode: String
+            +name: String
+            +description: String
+            +categoryId: UUID
+            +category: CategoryDTO
+            +unitOfMeasure: String
+            +unitPrice: BigDecimal
+            +quantity: Integer
+            +reorderLevel: Integer
+            +maxStockLevel: Integer
+            +location: String
+            +supplier: String
+            +manufacturer: String
+            +barcode: String
+            +serialNumber: String
+            +status: ItemStatus
+            +isActive: Boolean
+            +isAsset: Boolean
+            +isLowStock: Boolean
+            +totalValue: BigDecimal
+            +computeDerivedFields(): void
+        }
+
+        class TransactionDTO {
+            +itemId: UUID
+            +item: ItemDTO
+            +transactionType: TransactionType
+            +quantity: Integer
+            +unitCost: BigDecimal
+            +totalCost: BigDecimal
+            +referenceNumber: String
+            +notes: String
+            +sourceLocation: String
+            +destinationLocation: String
+            +transactionDate: LocalDateTime
+            +performedById: UUID
+            +performedByName: String
+            +approvedById: UUID
+            +approvedByName: String
+            +approvedAt: LocalDateTime
+            +isApproved: Boolean
+        }
+
+        class UserDTO {
+            +username: String
+            +email: String
+            +fullName: String
+            +phoneNumber: String
+            +role: UserRole
+            +isActive: Boolean
+            +isLocked: Boolean
+            +failedLoginAttempts: Integer
+        }
+
+        BaseDTO <|-- CategoryDTO
+        BaseDTO <|-- ItemDTO
+        BaseDTO <|-- TransactionDTO
+        BaseDTO <|-- UserDTO
+    }
+
+    package "enumtype" {
+        enum UserRole {
+            ADMIN
+            MANAGER
+            STAFF
+            VIEWER
+        }
+
+        enum ItemStatus {
+            ACTIVE
+            LOW_STOCK
+            OUT_OF_STOCK
+            DISCONTINUED
+            PENDING_REORDER
+        }
+
+        enum TransactionType {
+            RECEIPT
+            ISSUE
+            ADJUSTMENT_INCREASE
+            ADJUSTMENT_DECREASE
+            TRANSFER_IN
+            TRANSFER_OUT
+            RETURN
+            DAMAGE
+            INITIAL_STOCK
+        }
+    }
+
+    package "exception" {
+        class InventoryException {
+            +errorCode: String
+            +args: Object[]
+        }
+
+        class ResourceNotFoundException
+        class ValidationException
+        class UnauthorizedException
+        class ConcurrencyException
+        class BusinessRuleException
+        class InsufficientStockException
+
+        InventoryException <|-- ResourceNotFoundException
+        InventoryException <|-- ValidationException
+        InventoryException <|-- UnauthorizedException
+        InventoryException <|-- ConcurrencyException
+        InventoryException <|-- BusinessRuleException
+        InventoryException <|-- InsufficientStockException
+    }
+
+    package "api" {
+        class PageRequestDTO {
+            +page: int
+            +size: int
+            +sortBy: String
+            +sortDirection: String
+        }
+
+        class PageResponseDTO<T> {
+            +content: List<T>
+            +page: int
+            +size: int
+            +totalElements: long
+            +totalPages: int
+            +first: boolean
+            +last: boolean
+            +empty: boolean
+        }
+
+        class SearchCriteriaDTO {
+            +keyword: String
+            +categoryId: UUID
+            +status: ItemStatus
+            +isLowStock: Boolean
+            +isAsset: Boolean
+            +minPrice: BigDecimal
+            +maxPrice: BigDecimal
+            +minQuantity: Integer
+            +maxQuantity: Integer
+            +location: String
+            +supplier: String
+        }
+    }
+}
+
+package "com.university.inventory.backend" {
+    package "entity" {
+        class User {
+            -id: UUID
+            -username: String
+            -email: String
+            -passwordHash: String
+            -fullName: String
+            -phoneNumber: String
+            -role: UserRole
+            -isActive: Boolean
+            -isLocked: Boolean
+            -failedLoginAttempts: Integer
+            -lastLoginAt: LocalDateTime
+        }
+
+        class Category {
+            -id: UUID
+            -name: String
+            -description: String
+            -iconName: String
+            -sortOrder: Integer
+            -isActive: Boolean
+        }
+
+        class Item {
+            -id: UUID
+            -itemCode: String
+            -name: String
+            -description: String
+            -category: Category
+            -unitOfMeasure: String
+            -unitPrice: BigDecimal
+            -quantity: Integer
+            -reorderLevel: Integer
+            -maxStockLevel: Integer
+            -location: String
+            -supplier: String
+            -manufacturer: String
+            -barcode: String
+            -serialNumber: String
+            -status: ItemStatus
+            -isActive: Boolean
+            -isAsset: Boolean
+            +computeDerivedFields(): void
+            +getTotalValue(): BigDecimal
+            +isLowStock(): boolean
+        }
+
+        class Transaction {
+            -id: UUID
+            -item: Item
+            -transactionType: TransactionType
+            -quantity: Integer
+            -unitCost: BigDecimal
+            -totalCost: BigDecimal
+            -referenceNumber: String
+            -notes: String
+            -sourceLocation: String
+            -destinationLocation: String
+            -transactionDate: LocalDateTime
+            -performedBy: User
+            -performedByName: String
+            -approvedBy: User
+            -approvedByName: String
+            -approvedAt: LocalDateTime
+            -isApproved: Boolean
+        }
+    }
+
+    package "repository" {
+        interface UserRepository {
+            +findByUsername(String): Optional<User>
+            +findByEmail(String): Optional<User>
+            +existsByUsername(String): boolean
+            +existsByEmail(String): boolean
+            +findByRoleAndIsActiveTrue(UserRole): List<User>
+        }
+
+        interface CategoryRepository {
+            +findByName(String): Optional<Category>
+            +findByIsActiveTrueOrderBySortOrderAscNameAsc(): List<Category>
+            +searchCategories(String, Pageable): Page<Category>
+        }
+
+        interface ItemRepository {
+            +findByItemCode(String): Optional<Item>
+            +findByBarcode(String): Optional<Item>
+            +findByCategoryId(UUID): List<Item>
+            +findByStatus(ItemStatus): List<Item>
+            +findLowStockItems(): List<Item>
+            +findOutOfStockItems(): List<Item>
+            +searchItems(..., Pageable): Page<Item>
+            +countActiveItems(): long
+            +countLowStockItems(): long
+            +countOutOfStockItems(): long
+            +getTotalInventoryValue(): BigDecimal
+            +getTotalAssetValue(): BigDecimal
+        }
+
+        interface TransactionRepository {
+            +findByItemIdOrderByTransactionDateDesc(UUID): List<Transaction>
+            +searchTransactions(..., Pageable): Page<Transaction>
+            +getTransactionTypeSummary(...): List<Object[]>
+            +getDailyTransactionSummary(...): List<Object[]>
+            +getTopItemsByTransactionCount(..., Pageable): List<Object[]>
+        }
+    }
+
+    package "service" {
+        interface CategoryService {
+            +create(CategoryDTO, String): CategoryDTO
+            +update(UUID, CategoryDTO, String): CategoryDTO
+            +delete(UUID, String): void
+            +getById(UUID): CategoryDTO
+            +search(SearchCriteriaDTO, PageRequestDTO): PageResponseDTO<CategoryDTO>
+            +getAllActive(): List<CategoryDTO>
+        }
+
+        interface ItemService {
+            +create(ItemDTO, String): ItemDTO
+            +update(UUID, ItemDTO, String): ItemDTO
+            +delete(UUID, String): void
+            +getById(UUID): ItemDTO
+            +getByItemCode(String): ItemDTO
+            +getByBarcode(String): ItemDTO
+            +search(SearchCriteriaDTO, PageRequestDTO): PageResponseDTO<ItemDTO>
+            +getLowStockItems(): List<ItemDTO>
+            +getOutOfStockItems(): List<ItemDTO>
+            +getItemsByCategory(UUID): List<ItemDTO>
+            +generateInventorySummaryReport(): InventorySummaryReportDTO
+            +adjustStock(UUID, int, String, String): void
+        }
+
+        interface TransactionService {
+            +create(TransactionDTO, String): TransactionDTO
+            +update(UUID, TransactionDTO, String): TransactionDTO
+            +delete(UUID, String): void
+            +getById(UUID): TransactionDTO
+            +search(SearchCriteriaDTO, PageRequestDTO): PageResponseDTO<TransactionDTO>
+            +getByItemId(UUID): List<TransactionDTO>
+            +generateTransactionReport(LocalDateTime, LocalDateTime): TransactionReportDTO
+            +approveTransaction(UUID, String): void
+            +rejectTransaction(UUID, String): void
+        }
+
+        interface UserService {
+            +create(UserDTO, String): UserDTO
+            +update(UUID, UserDTO, String): UserDTO
+            +delete(UUID, String): void
+            +getById(UUID): UserDTO
+            +getByUsername(String): UserDTO
+            +search(SearchCriteriaDTO, PageRequestDTO): PageResponseDTO<UserDTO>
+            +getAllActive(): List<UserDTO>
+            +changePassword(UUID, String, String, String): void
+            +resetPassword(UUID, String, String): void
+            +lockUser(UUID, String): void
+            +unlockUser(UUID, String): void
+        }
+
+        interface ReportService {
+            +generateInventorySummaryReportAsync(): CompletableFuture<InventorySummaryReportDTO>
+            +generateTransactionReportAsync(LocalDateTime, LocalDateTime): CompletableFuture<TransactionReportDTO>
+            +exportItemsToCsvAsync(List<ItemDTO>): CompletableFuture<byte[]>
+            +exportTransactionsToCsvAsync(List<TransactionDTO>): CompletableFuture<byte[]>
+        }
+
+        interface FileService {
+            +exportItemsToCsv(List<ItemDTO>): CompletableFuture<byte[]>
+            +exportTransactionsToCsv(List<TransactionDTO>): CompletableFuture<byte[]>
+            +importItemsFromCsv(MultipartFile): List<ItemDTO>
+            +importTransactionsFromCsv(MultipartFile): List<TransactionDTO>
+        }
+    }
+
+    package "mapper" {
+        interface CategoryMapper {
+            +toDTO(Category): CategoryDTO
+            +toEntity(CategoryDTO): Category
+            +updateEntityFromDTO(CategoryDTO, Category): void
+        }
+
+        interface ItemMapper {
+            +toDTO(Item): ItemDTO
+            +toEntity(ItemDTO): Item
+            +updateEntityFromDTO(ItemDTO, Item): void
+        }
+
+        interface TransactionMapper {
+            +toDTO(Transaction): TransactionDTO
+            +toEntity(TransactionDTO): Transaction
+            +updateEntityFromDTO(TransactionDTO, Transaction): void
+        }
+
+        interface UserMapper {
+            +toDTO(User): UserDTO
+            +toEntity(UserDTO): User
+            +updateEntityFromDTO(UserDTO, User): void
+        }
+    }
+
+    package "security" {
+        class JwtUtil {
+            +generateAccessToken(UserDetails): String
+            +generateRefreshToken(UserDetails): String
+            +validateToken(String, UserDetails): boolean
+            +extractUsername(String): String
+            +extractRole(String): String
+        }
+
+        class JwtAuthenticationFilter
+        class JwtAuthenticationEntryPoint
+        class UserDetailsServiceImpl
+    }
+
+    package "config" {
+        class SecurityConfig
+        class AsyncConfig
+    }
+}
+
+' Relationships
+UserRepository ..> User
+CategoryRepository ..> Category
+ItemRepository ..> Item
+TransactionRepository ..> Transaction
+
+CategoryService ..> CategoryRepository
+CategoryService ..> CategoryMapper
+ItemService ..> ItemRepository
+ItemService ..> CategoryRepository
+ItemService ..> ItemMapper
+TransactionService ..> TransactionRepository
+TransactionService ..> ItemRepository
+TransactionService ..> UserRepository
+TransactionService ..> TransactionMapper
+UserService ..> UserRepository
+UserService ..> UserMapper
+ReportService ..> ItemService
+ReportService ..> TransactionService
+FileService ..> ReportService
+
+CategoryMapper ..> Category
+CategoryMapper ..> CategoryDTO
+ItemMapper ..> Item
+ItemMapper ..> ItemDTO
+ItemMapper ..> CategoryMapper
+TransactionMapper ..> Transaction
+TransactionMapper ..> TransactionDTO
+TransactionMapper ..> ItemMapper
+TransactionMapper ..> UserMapper
+UserMapper ..> User
+UserMapper ..> UserDTO
+
+JwtAuthenticationFilter ..> JwtUtil
+JwtAuthenticationFilter ..> UserDetailsServiceImpl
+SecurityConfig ..> JwtAuthenticationFilter
+SecurityConfig ..> JwtAuthenticationEntryPoint
+
+@enduml

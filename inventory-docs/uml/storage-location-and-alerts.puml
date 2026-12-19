@@ -1,0 +1,26 @@
+@startuml
+title Structured Storage Locations and Low Stock Observer
+
+class StorageLocation {
+  +id: UUID
+  +code: String
+  +name: String
+  +type: String
+  +active: Boolean
+}
+
+StorageLocation "0..1" --> "0..*" StorageLocation : parent / children
+Item "0..*" --> "0..1" StorageLocation : stored at
+
+class ItemServiceImpl
+class LowStockThresholdCrossedEvent
+interface ApplicationEventPublisher
+class LowStockThresholdCrossedListener
+class AuditLogService
+
+ItemServiceImpl --> ApplicationEventPublisher : publish when threshold crossed
+ApplicationEventPublisher ..> LowStockThresholdCrossedEvent : event
+LowStockThresholdCrossedEvent --> LowStockThresholdCrossedListener : observes after commit
+LowStockThresholdCrossedListener --> AuditLogService : records alert
+
+@enduml

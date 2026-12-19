@@ -1,0 +1,76 @@
+databaseChangeLog:
+  - changeSet:
+      id: 008-create-storage-locations
+      author: inventory-team
+      comment: Add hierarchical warehouse and bin locations without changing existing location text values
+      changes:
+        - createTable:
+            tableName: storage_locations
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_storage_locations
+              - column:
+                  name: code
+                  type: VARCHAR(40)
+                  constraints:
+                    nullable: false
+                    unique: true
+              - column:
+                  name: name
+                  type: VARCHAR(120)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: type
+                  type: VARCHAR(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: parent_id
+                  type: UUID
+                  constraints:
+                    foreignKeyName: fk_storage_location_parent
+                    references: storage_locations(id)
+              - column:
+                  name: description
+                  type: VARCHAR(500)
+              - column:
+                  name: active
+                  type: BOOLEAN
+                  defaultValueBoolean: true
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: storage_locations
+            indexName: idx_storage_locations_parent
+            columns:
+              - column:
+                  name: parent_id
+        - addColumn:
+            tableName: items
+            columns:
+              - column:
+                  name: storage_location_id
+                  type: UUID
+        - addForeignKeyConstraint:
+            baseTableName: items
+            baseColumnNames: storage_location_id
+            constraintName: fk_items_storage_location
+            referencedTableName: storage_locations
+            referencedColumnNames: id
+        - createIndex:
+            tableName: items
+            indexName: idx_items_storage_location
+            columns:
+              - column:
+                  name: storage_location_id

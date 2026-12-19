@@ -1,0 +1,36 @@
+@startuml
+' Login Sequence Diagram
+
+actor "User" as User
+participant "JavaFX Client\n(LoginController)" as Client
+participant "Spring Boot API\n(AuthController)" as AuthController
+participant "UserDetailsService\nImpl" as UserDetailsService
+participant "JwtUtil" as JwtUtil
+participant "Database" as DB
+
+User -> Client: Enters username/password\nClicks "Sign In"
+Client -> AuthController: POST /api/auth/login\n{username, password}
+AuthController -> UserDetailsService: loadUserByUsername(username)
+UserDetailsService -> DB: SELECT * FROM users WHERE username = ?
+DB --> UserDetailsService: User entity
+UserDetailsService --> AuthController: UserDetails
+AuthController -> AuthController: Authenticate credentials\n(BCrypt password check)
+alt Valid Credentials
+    AuthController -> JwtUtil: generateAccessToken(userDetails)
+    JwtUtil --> AuthController: JWT Access Token
+    AuthController -> JwtUtil: generateRefreshToken(userDetails)
+    JwtUtil --> AuthController: JWT Refresh Token
+    AuthController -> DB: UPDATE users SET last_login_at = NOW(),\n  failed_login_attempts = 0 WHERE id = ?
+    AuthController --> Client: 200 OK\n{accessToken, refreshToken, user}
+    Client -> Client: Store tokens in SessionManager
+    Client --> User: Redirect to Main Screen
+else Invalid Credentials
+    AuthController -> DB: UPDATE users SET failed_login_attempts = failed_login_attempts + 1\n  WHERE username = ?
+    alt Attempts >= 5
+        DB -> DB: SET is_locked = true
+    end
+    AuthController --> Client: 401 Unauthorized\n{errorCode: "BAD_CREDENTIALS"}
+    Client --> User: Show error message
+end
+
+@enduml

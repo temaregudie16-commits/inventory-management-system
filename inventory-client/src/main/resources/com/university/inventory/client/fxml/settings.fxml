@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.*?>
+<ScrollPane xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.university.inventory.client.controller.SettingsController" fitToWidth="true" hbarPolicy="NEVER" styleClass="dashboard-scroll">
+    <content>
+        <VBox spacing="22" styleClass="content-view settings-view">
+            <padding><javafx.geometry.Insets top="26" right="30" bottom="30" left="30"/></padding>
+            <VBox spacing="5"><Label fx:id="profileHeading" text="Profile and settings" styleClass="section-title"/><Label fx:id="profileDescription" text="Review your account, security, and application preferences" styleClass="dashboard-subtitle" wrapText="true"/></VBox>
+            <FlowPane hgap="18" vgap="18" prefWrapLength="1000">
+                <VBox styleClass="card settings-card account-card" spacing="14" prefWidth="420">
+                    <Label text="ACCOUNT PROFILE" styleClass="sidebar-section-title"/>
+                    <HBox spacing="14" alignment="CENTER_LEFT">
+                        <StackPane prefWidth="82" prefHeight="82" styleClass="profile-photo-frame">
+                            <ImageView fx:id="profileImageView" fitWidth="78" fitHeight="78" preserveRatio="true"/>
+                            <Label fx:id="profileImagePlaceholder" text="PHOTO" styleClass="profile-photo-placeholder" mouseTransparent="true"/>
+                        </StackPane>
+                        <VBox spacing="7">
+                            <Label text="Profile photo" styleClass="field-label"/>
+                            <Button fx:id="browseProfilePhotoButton" text="Browse photo…" styleClass="secondary-button" onAction="#handleBrowseProfilePhoto"/>
+                            <Label text="PNG, JPG, or GIF · up to 8 MB" styleClass="form-hint"/>
+                        </VBox>
+                    </HBox>
+                    <Label text="Account details" styleClass="settings-account-name" wrapText="true"/>
+                    <Label fx:id="accountRoleLabel" text="Role" styleClass="settings-role-pill"/>
+                    <Separator/>
+                    <Label text="Full name" styleClass="field-label"/>
+                    <TextField fx:id="accountNameLabel" promptText="Your full name" styleClass="profile-edit-field"/>
+                    <Label text="Email address" styleClass="field-label"/>
+                    <TextField fx:id="accountEmailLabel" promptText="name@university.edu" styleClass="profile-edit-field"/>
+                    <Label text="Phone number" styleClass="field-label"/>
+                    <TextField fx:id="phoneNumberField" promptText="Optional" styleClass="profile-edit-field"/>
+                    <Button fx:id="saveProfileButton" text="Save profile and photo" styleClass="primary-button" onAction="#handleSaveProfile"/>
+                    <Label fx:id="userInfoLabel" text="" styleClass="form-hint" wrapText="true"/>
+                </VBox>
+                <VBox styleClass="card settings-card" spacing="14" prefWidth="480">
+                    <Label text="PASSWORD &amp; SECURITY" styleClass="sidebar-section-title"/>
+                    <Label text="Change your password" styleClass="card-header"/>
+                    <Label text="Use at least 8 characters. Your current password is required to confirm this change." styleClass="form-hint" wrapText="true"/>
+                    <HBox alignment="CENTER_RIGHT" styleClass="password-input-container">
+                        <StackPane HBox.hgrow="ALWAYS">
+                            <PasswordField fx:id="currentPasswordField" promptText="Current password" styleClass="settings-password-input"/>
+                            <TextField fx:id="visibleCurrentPasswordField" promptText="Current password" styleClass="settings-password-input" visible="false" managed="false"/>
+                        </StackPane>
+                        <Button fx:id="currentPasswordVisibilityButton" styleClass="password-toggle-button" onAction="#toggleCurrentPasswordVisibility"/>
+                    </HBox>
+                    <HBox alignment="CENTER_RIGHT" styleClass="password-input-container">
+                        <StackPane HBox.hgrow="ALWAYS">
+                            <PasswordField fx:id="newPasswordField" promptText="New password (8+ characters)" styleClass="settings-password-input"/>
+                            <TextField fx:id="visibleNewPasswordField" promptText="New password (8+ characters)" styleClass="settings-password-input" visible="false" managed="false"/>
+                        </StackPane>
+                        <Button fx:id="newPasswordVisibilityButton" styleClass="password-toggle-button" onAction="#toggleNewPasswordVisibility"/>
+                    </HBox>
+                    <HBox alignment="CENTER_RIGHT" styleClass="password-input-container">
+                        <StackPane HBox.hgrow="ALWAYS">
+                            <PasswordField fx:id="confirmPasswordField" promptText="Confirm new password" styleClass="settings-password-input"/>
+                            <TextField fx:id="visibleConfirmPasswordField" promptText="Confirm new password" styleClass="settings-password-input" visible="false" managed="false"/>
+                        </StackPane>
+                        <Button fx:id="confirmPasswordVisibilityButton" styleClass="password-toggle-button" onAction="#toggleConfirmPasswordVisibility"/>
+                    </HBox>
+                    <Button fx:id="changePasswordButton" text="Update password" styleClass="primary-button" onAction="#handleChangePassword"/>
+                    <Label fx:id="passwordStatusLabel" text="" wrapText="true"/>
+                </VBox>
+                <VBox styleClass="card settings-card" spacing="12" prefWidth="420">
+                    <Label text="APPLICATION" styleClass="sidebar-section-title"/>
+                    <Label text="Connection details" styleClass="card-header"/>
+                    <Label fx:id="apiUrlLabel" text="API URL: -" wrapText="true"/>
+                    <Separator/>
+                    <Label fx:id="versionLabel" text="Version: 1.0.0"/>
+                    <VBox fx:id="adminThemePanel" spacing="9" visible="false" managed="false" styleClass="theme-settings-panel">
+                        <Separator/>
+                        <Label text="ADMINISTRATOR APPEARANCE" styleClass="sidebar-section-title"/>
+                        <Label text="Sidebar color theme" styleClass="field-label"/>
+                        <ComboBox fx:id="themeChoice" maxWidth="Infinity" promptText="Choose a theme"/>
+                        <Button fx:id="applyThemeButton" text="Apply and save colors" styleClass="secondary-button" onAction="#handleApplyTheme"/>
+                        <Label text="Applies to the application on this computer for all signed-in roles." styleClass="form-hint" wrapText="true"/>
+                    </VBox>
+                </VBox>
+            </FlowPane>
+        </VBox>
+    </content>
+</ScrollPane>

@@ -1,0 +1,40 @@
+@startuml
+' Create Item Sequence Diagram
+
+actor "Staff/Manager/Admin" as User
+participant "JavaFX Client\n(ItemsController)" as Client
+participant "Spring Boot API\n(ItemController)" as ItemController
+participant "ItemService" as ItemService
+participant "ItemRepository" as ItemRepository
+participant "CategoryRepository" as CategoryRepository
+participant "Database" as DB
+
+User -> Client: Clicks "Add Item"\nFills form\nClicks "Save"
+Client -> ItemController: POST /api/items\n{ItemDTO}
+ItemController -> ItemController: @PreAuthorize check\n(STAFF, MANAGER, ADMIN)
+ItemController -> ItemService: create(itemDTO, username)
+ItemService -> ItemService: validateItem(itemDTO)
+ItemService -> CategoryRepository: findById(categoryId)
+CategoryRepository -> DB: SELECT * FROM categories WHERE id = ?
+DB --> CategoryRepository: Category entity
+CategoryRepository --> ItemService: Optional<Category>
+alt Category Not Found
+    ItemService --> ItemController: ResourceNotFoundException
+    ItemController --> Client: 404 Not Found
+else Category Found
+    ItemService -> ItemMapper: toEntity(itemDTO)
+    ItemMapper --> ItemService: Item entity
+    ItemService -> ItemService: setCreatedBy/UpdatedBy(username)
+    ItemService -> ItemService: computeDerivedFields()
+    ItemService -> ItemRepository: save(item)
+    ItemRepository -> DB: INSERT INTO items (...) VALUES (...)
+    DB --> ItemRepository: Saved Item entity
+    ItemRepository --> ItemService: Item entity
+    ItemService -> ItemMapper: toDTO(item)
+    ItemMapper --> ItemService: ItemDTO
+    ItemService --> ItemController: ItemDTO
+    ItemController --> Client: 200 OK\n{ItemDTO}
+    Client --> User: Show success message\nRefresh table
+end
+
+@enduml

@@ -1,0 +1,34 @@
+databaseChangeLog:
+  - logicalFilePath: db/migration/db.changelog-master.yaml
+
+  - include:
+      file: changelog/001-create-users-table.yaml
+      relativeToChangelogFile: true
+
+  - include:
+      file: changelog/002-create-categories-table.yaml
+      relativeToChangelogFile: true
+
+  - include:
+      file: changelog/003-create-items-table.yaml
+      relativeToChangelogFile: true
+
+  - include:
+      file: changelog/004-create-transactions-table.yaml
+      relativeToChangelogFile: true
+
+  - include:
+      file: changelog/005-create-indexes.yaml
+      relativeToChangelogFile: true
+
+  - include:
+      file: changelog/006-insert-default-data.yaml
+      relativeToChangelogFile: true
+
+  - include:
+      file: changelog/007-create-audit-logs.yaml
+      relativeToChangelogFile: true
+
+  - include:
+      file: changelog/008-create-storage-locations.yaml
+      relativeToChangelogFile: true

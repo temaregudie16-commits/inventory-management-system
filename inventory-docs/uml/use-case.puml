@@ -1,0 +1,188 @@
+@startuml
+' Inventory Management System - Use Case Diagram
+' Render with: plantuml use-case.puml
+
+skinparam linetype ortho
+skinparam shadowing false
+skinparam defaultFontName "Monospace"
+skinparam actorStyle awesome
+
+actor "Administrator" as admin
+actor "Manager" as manager
+actor "Staff" as staff
+actor "Viewer" as viewer
+
+package "Inventory Management System" {
+    package "Authentication" {
+        usecase "Login" as UC1
+        usecase "Logout" as UC2
+        usecase "Change Password" as UC3
+        usecase "Refresh Token" as UC4
+    }
+
+    package "User Management" {
+        usecase "Create User" as UC5
+        usecase "View Users" as UC6
+        usecase "Update User" as UC7
+        usecase "Delete User" as UC8
+        usecase "Lock/Unlock User" as UC9
+        usecase "Reset Password" as UC10
+    }
+
+    package "Category Management" {
+        usecase "Create Category" as UC11
+        usecase "View Categories" as UC12
+        usecase "Update Category" as UC13
+        usecase "Delete Category" as UC14
+    }
+
+    package "Item Management" {
+        usecase "Create Item" as UC15
+        usecase "View Items" as UC16
+        usecase "Search/Filter Items" as UC17
+        usecase "Update Item" as UC18
+        usecase "Delete Item" as UC19
+        usecase "Adjust Stock" as UC20
+        usecase "View Low Stock" as UC21
+        usecase "View Out of Stock" as UC22
+        usecase "Import Items" as UC23
+        usecase "Export Items" as UC24
+    }
+
+    package "Transaction Management" {
+        usecase "Create Transaction" as UC25
+        usecase "View Transactions" as UC26
+        usecase "Search/Filter Transactions" as UC27
+        usecase "Update Transaction" as UC28
+        usecase "Delete Transaction" as UC29
+        usecase "Approve Transaction" as UC30
+        usecase "Reject Transaction" as UC31
+    }
+
+    package "Reporting" {
+        usecase "Inventory Summary Report" as UC32
+        usecase "Transaction Report" as UC33
+        usecase "Export Report (CSV/Excel/PDF)" as UC34
+    }
+
+    package "System Administration" {
+        usecase "System Configuration" as UC35
+        usecase "View Audit Logs" as UC36
+    }
+}
+
+' Authentication - all roles
+admin --> UC1
+admin --> UC2
+admin --> UC3
+admin --> UC4
+manager --> UC1
+manager --> UC2
+manager --> UC3
+manager --> UC4
+staff --> UC1
+staff --> UC2
+staff --> UC3
+staff --> UC4
+viewer --> UC1
+viewer --> UC2
+viewer --> UC3
+viewer --> UC4
+
+' User Management - Admin only
+admin --> UC5
+admin --> UC6
+admin --> UC7
+admin --> UC8
+admin --> UC9
+admin --> UC10
+
+' Category Management
+admin --> UC11
+admin --> UC12
+admin --> UC13
+admin --> UC14
+manager --> UC11
+manager --> UC12
+manager --> UC13
+manager --> UC14
+staff --> UC12
+viewer --> UC12
+
+' Item Management
+admin --> UC15
+admin --> UC16
+admin --> UC17
+admin --> UC18
+admin --> UC19
+admin --> UC20
+admin --> UC21
+admin --> UC22
+admin --> UC23
+admin --> UC24
+
+manager --> UC15
+manager --> UC16
+manager --> UC17
+manager --> UC18
+manager --> UC20
+manager --> UC21
+manager --> UC22
+manager --> UC23
+manager --> UC24
+
+staff --> UC15
+staff --> UC16
+staff --> UC17
+staff --> UC18
+staff --> UC20
+staff --> UC21
+staff --> UC22
+
+viewer --> UC16
+viewer --> UC17
+viewer --> UC21
+viewer --> UC22
+
+' Transaction Management
+admin --> UC25
+admin --> UC26
+admin --> UC27
+admin --> UC28
+admin --> UC29
+admin --> UC30
+admin --> UC31
+
+manager --> UC25
+manager --> UC26
+manager --> UC27
+manager --> UC30
+manager --> UC31
+
+staff --> UC25
+staff --> UC26
+staff --> UC27
+
+viewer --> UC26
+viewer --> UC27
+
+' Reporting
+admin --> UC32
+admin --> UC33
+admin --> UC34
+
+manager --> UC32
+manager --> UC33
+manager --> UC34
+
+staff --> UC32
+staff --> UC33
+
+viewer --> UC32
+viewer --> UC33
+
+' System Administration - Admin only
+admin --> UC35
+admin --> UC36
+
+@enduml

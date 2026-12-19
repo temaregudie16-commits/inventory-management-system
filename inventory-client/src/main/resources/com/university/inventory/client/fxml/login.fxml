@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.Circle?>
+<?import javafx.scene.shape.SVGPath?>
+
+<HBox xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.university.inventory.client.controller.LoginController"
+      styleClass="login-root" alignment="CENTER" spacing="0">
+    <VBox styleClass="login-brand-panel" alignment="CENTER_LEFT" spacing="24" HBox.hgrow="ALWAYS">
+        <HBox alignment="CENTER_LEFT" spacing="12">
+            <StackPane styleClass="login-brand-mark">
+                <ImageView fx:id="universityLogoImage" fitWidth="32" fitHeight="32" preserveRatio="true"/>
+            </StackPane>
+            <VBox spacing="2">
+                <Label text="UNIVERSITY INVENTORY" styleClass="login-brand-name"/>
+                <Label text="MANAGEMENT PLATFORM" styleClass="login-brand-caption"/>
+            </VBox>
+        </HBox>
+        <Region VBox.vgrow="ALWAYS"/>
+        <VBox spacing="16" styleClass="login-brand-copy">
+            <Label text="A clearer view of every item." styleClass="login-hero-title" wrapText="true"/>
+            <Label text="One secure workspace for inventory, stock movement, and operational insight." styleClass="login-hero-description" wrapText="true"/>
+        </VBox>
+        <Pane prefWidth="330" minHeight="150" maxHeight="150" styleClass="login-illustration">
+            <SVGPath content="M30 127V47L91 18l61 29v80 M44 127V57l47-22 47 22v70 M54 72h74 M54 94h74 M54 116h74" fill="transparent" stroke="#8bb9c8" strokeWidth="3" layoutX="10" layoutY="0"/>
+            <SVGPath content="M59 77l16-9 16 9-16 9-16-9z M59 80l16 9v18l-16-9V80z M91 80l-16 9v18l16-9V80z" fill="#46c8b8" layoutX="10" layoutY="0"/>
+            <SVGPath content="M103 98l13-7 13 7-13 8-13-8z M103 101l13 8v14l-13-7v-15z M129 101l-13 8v14l13-7v-15z" fill="#d7edf0" layoutX="10" layoutY="0"/>
+            <Circle layoutX="230" layoutY="45" radius="14" fill="#f0c6a2"/>
+            <SVGPath content="M210 105c2-22 10-33 25-33s23 11 25 33v14h-50v-14z M211 119h58v8h-58z M218 126h44l-5 10h-34z" fill="#44b8b2"/>
+            <SVGPath content="M201 105h75v44h-75z M207 110h63v32h-63z M196 149h85l-8 6h-69z" fill="#d9eaf0"/>
+            <Label layoutX="15" layoutY="132" text="WAREHOUSE  ·  STOCK  ·  INSIGHT" styleClass="login-illustration-caption"/>
+        </Pane>
+        <HBox spacing="10" styleClass="login-feature-row">
+            <Label text="LIVE INVENTORY" styleClass="login-feature-pill"/>
+            <Label text="ROLE-BASED ACCESS" styleClass="login-feature-pill"/>
+        </HBox>
+        <Region VBox.vgrow="ALWAYS"/>
+        <Label text="SECURE UNIVERSITY WORKSPACE" styleClass="login-brand-footer"/>
+        <Hyperlink text="View warehouse inventory photo" styleClass="login-reference-link" onAction="#openDesignReference"/>
+    </VBox>
+
+    <StackPane styleClass="login-form-area" HBox.hgrow="ALWAYS">
+        <VBox styleClass="login-card" spacing="24" maxWidth="460">
+            <VBox spacing="8">
+                <Label text="Welcome back" styleClass="login-title"/>
+                <Label text="Sign in with your assigned university account to continue." styleClass="login-subtitle" wrapText="true"/>
+            </VBox>
+
+            <VBox spacing="17" styleClass="login-form">
+                <VBox spacing="7">
+                    <Label text="Username" styleClass="form-label"/>
+                    <TextField fx:id="usernameField" promptText="Enter your username" styleClass="login-input" onAction="#handleLogin"/>
+                </VBox>
+                <VBox spacing="7">
+                    <Label text="Password" styleClass="form-label"/>
+                    <HBox alignment="CENTER_RIGHT" styleClass="password-input-container">
+                        <StackPane HBox.hgrow="ALWAYS">
+                            <PasswordField fx:id="passwordField" promptText="Enter your password" styleClass="login-password-input" onAction="#handleLogin"/>
+                            <TextField fx:id="visiblePasswordField" promptText="Enter your password" styleClass="login-password-input" onAction="#handleLogin" visible="false" managed="false"/>
+                        </StackPane>
+                        <Button fx:id="passwordVisibilityButton" styleClass="password-toggle-button" accessibleText="Show password" onAction="#togglePasswordVisibility"/>
+                    </HBox>
+                </VBox>
+
+                <Label text="For account access or password assistance, contact your system administrator." styleClass="login-help-text" wrapText="true"/>
+
+                <Button fx:id="loginButton" text="Sign in" styleClass="login-submit-button" onAction="#handleLogin" defaultButton="true" maxWidth="Infinity"/>
+                <Label fx:id="errorLabel" text="" styleClass="error-label login-error" visible="false" managed="false" wrapText="true"/>
+            </VBox>
+
+            <VBox spacing="10" styleClass="login-security-note">
+                <Separator/>
+                <HBox alignment="CENTER_LEFT" spacing="8">
+                    <Label text="SECURE ACCESS" styleClass="login-security-title"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Label text="Version 1.0.0-SNAPSHOT" styleClass="login-version"/>
+                </HBox>
+                <Label text="Your session is protected by university account permissions." styleClass="login-security-copy" wrapText="true"/>
+            </VBox>
+        </VBox>
+    </StackPane>
+</HBox>

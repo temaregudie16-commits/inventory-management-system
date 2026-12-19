@@ -1,0 +1,100 @@
+# Maven
+target/
+*.jar
+*.war
+*.ear
+*.class
+*.log
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.project
+.classpath
+.settings/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Logs
+logs/
+*.log
+
+# Database
+*.db
+*.sqlite
+
+# Build
+out/
+build/
+dist/
+
+# Test reports
+test-results/
+jacoco.exec
+
+# Demo modules
+inventory-jdbc-demo/target/
+inventory-socket-demo/target/
+inventory-rmi-demo/target/
+inventory-servlet-demo/target/
+inventory-client/target/
+inventory-backend/target/
+inventory-shared/target/
+
+# Generated
+*.generated.java
+.map
+
+# Temporary
+tmp/
+temp/
+*.tmp
+
+# SSL/Keys
+*.keystore
+*.truststore
+*.p12
+*.pfx
+*.pem
+
+# Docker
+.docker/
+
+# Liquibase
+liquibase.changelog-*.xml
+# Project backups and database dumps
+backup-files/
+source-backups/
+database-backups/
+*.backup
+*.bak
+*.dump
+
+# Local environment files
+.env
+.env.*
+!.env.example
+
+# Dated backup files
+*.backup-*
+
+docker-compose.yml.local-backup
+
+# Local diagnostic output
+backend-build-errors.txt
+backend-start-error.txt
+backend-startup-error.txt
+phase1-feature-inspection.txt
+phase1-feature-inspection-full.txt
